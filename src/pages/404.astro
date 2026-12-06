@@ -1,0 +1,27 @@
+---
+/** Página para enlaces rotos o direcciones mal escritas. Lleva de vuelta a lo importante. */
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Container from '../components/ui/Container.astro';
+import Button from '../components/ui/Button.astro';
+import { whatsappUrl } from '../lib/whatsapp';
+---
+
+<PageLayout title="Página no encontrada | ToolPool" description="La página que buscas no existe o cambió de dirección." noindex>
+  <PageHero eyebrow="Error 404" title="No encontramos esta página">
+    <p>Puede que el enlace esté mal escrito o que la página haya cambiado de dirección.</p>
+  </PageHero>
+
+  <section class="bg-white py-14 sm:py-20">
+    <Container class="max-w-3xl">
+      <p class="text-navy/80">Te dejamos algunos caminos para seguir:</p>
+      <div class="mt-6 flex flex-wrap gap-4">
+        <Button href="/">Ir al inicio</Button>
+        <Button href="/servicios" variant="outline-accent">Ver servicios</Button>
+        <Button href={whatsappUrl('Hola, llegué a una página que no existe en su sitio y tengo una pregunta.')} variant="outline-accent">
+          Escríbenos por WhatsApp
+        </Button>
+      </div>
+    </Container>
+  </section>
+</PageLayout>

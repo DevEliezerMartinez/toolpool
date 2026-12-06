@@ -11,7 +11,8 @@ const { href, variant = 'primary', class: className, ...rest } = Astro.props;
 const variants = {
   primary: 'bg-amber text-navy hover:brightness-95',
   outline: 'border border-white text-white hover:bg-white/10',
-  'outline-accent': 'border border-accent text-accent hover:bg-accent/5',
+  // accent-dark y no accent: el naranja claro no cumple contraste AA en texto de 14 px
+  'outline-accent': 'border border-accent-dark text-accent-dark hover:bg-accent/5',
 };
 
 // Los enlaces externos (WhatsApp, Mercado Libre) abren en pestaña nueva

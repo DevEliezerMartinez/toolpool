@@ -45,8 +45,10 @@ const list = page ? products : products.filter((p) => p.featured);
             <Image src={p.image} alt={p.alt} width={256} height={256} fit="cover" class="h-32 w-32 shrink-0 rounded-md object-cover" />
             <div class="flex-1">
               <div class="flex items-start justify-between gap-4">
-                <h3 class="text-xl font-medium">{p.name}</h3>
-                <a href={productUrl(p)} target="_blank" rel="noopener" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm bg-accent text-white transition hover:brightness-95" aria-label={`Ver ${p.name} en Mercado Libre`}><Icon aria-hidden="true" name="lucide:arrow-up-right" class="size-5" /></a>
+                <h3 class="text-xl font-medium">
+                  <a href={productUrl(p)} target="_blank" rel="noopener" class="hover:text-accent-dark hover:underline">{p.name}</a>
+                </h3>
+                <a href={productUrl(p)} target="_blank" rel="noopener" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm bg-accent-dark text-white transition hover:brightness-110" aria-label={p.url ? `Ver ${p.name} en Mercado Libre` : 'Ver tienda en Mercado Libre'}><Icon aria-hidden="true" name="lucide:arrow-up-right" class="size-5" /></a>
               </div>
               <p class="mt-3 max-w-xs text-sm text-navy/80">{p.description}</p>
             </div>

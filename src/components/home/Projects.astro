@@ -136,10 +136,10 @@ const tabClass =
       </div>
     </div>
 
-    {/* Aviso de que las fotos se amplían: con ratón es doble clic; en táctil, un toque */}
+    {/* Aviso de que las fotos se amplían: clic con ratón; toque en táctil */}
     <p class="mt-4 flex items-center gap-2 font-display text-sm text-navy/70 italic">
       <Icon aria-hidden="true" name="lucide:maximize-2" class="size-4 shrink-0" />
-      <span class="pointer-coarse:hidden">Doble clic en una foto para verla en grande</span>
+      <span class="pointer-coarse:hidden">Haz clic en una foto para verla en grande</span>
       <span class="hidden pointer-coarse:inline">Toca una foto para verla en grande</span>
     </p>
 
@@ -250,15 +250,8 @@ const tabClass =
     lightbox.showModal();
   }
 
-  for (const photo of photoButtons) {
-    // Con ratón se abre con doble clic
-    photo.addEventListener('dblclick', () => open(photo));
-    // Un solo "clic" abre solo si viene del teclado (Enter o Espacio) o de un toque
-    photo.addEventListener('click', (e) => {
-      const pointer = (e as PointerEvent).pointerType;
-      if (e.detail === 0 || pointer === 'touch' || pointer === 'pen') open(photo);
-    });
-  }
+  // Un clic, un toque o Enter/Espacio abren la foto
+  for (const photo of photoButtons) photo.addEventListener('click', () => open(photo));
 
   lightbox.querySelector('[data-lightbox-prev]')!.addEventListener('click', () => show(current - 1));
   lightbox.querySelector('[data-lightbox-next]')!.addEventListener('click', () => show(current + 1));

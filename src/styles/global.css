@@ -9,6 +9,8 @@
   --color-brand-dark: #0b6fd6;
   --color-navy: #0b1f3a;
   --color-accent: #ff6a00;
+  /* Naranja oscuro para texto pequeño y botones con ícono: cumple contraste AA (≈5.2:1) sobre blanco */
+  --color-accent-dark: #c2410c;
   --color-amber: #fbb034;
   --color-sky-soft: #e8f1fd;
 
