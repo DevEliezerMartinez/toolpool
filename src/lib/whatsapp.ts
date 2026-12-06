@@ -4,7 +4,7 @@ const WHATSAPP_NUMBER = '525574978784';
 export const PHONE_DISPLAY = '55 7497 8784';
 
 /** Tienda de ToolPool en Mercado Libre. */
-export const MERCADO_LIBRE_URL = 'https://listado.mercadolibre.com.mx/_CustId_2478067025';
+export const MERCADO_LIBRE_URL = 'https://listado.mercadolibre.com.mx/_CustId_2530901467';
 
 /**
  * Enlace a WhatsApp con mensaje prellenado.
