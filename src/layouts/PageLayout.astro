@@ -10,12 +10,15 @@ interface Props {
   /** overlay: transparente sobre el hero. solid: barra navy para páginas internas. */
   headerVariant?: 'overlay' | 'solid';
   noindex?: boolean;
+  /** Imagen para la vista previa al compartir (ver BaseLayout) */
+  image?: ImageMetadata;
+  imageAlt?: string;
 }
 
-const { title, description, headerVariant = 'solid', noindex = false } = Astro.props;
+const { title, description, headerVariant = 'solid', noindex = false, image, imageAlt } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description} noindex={noindex}>
+<BaseLayout title={title} description={description} noindex={noindex} image={image} imageAlt={imageAlt}>
   <Header variant={headerVariant} />
   <main>
     <slot />

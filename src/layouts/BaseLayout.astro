@@ -1,20 +1,36 @@
 ---
 import '../styles/global.css';
 import CookieBanner from '../components/layout/CookieBanner.astro';
+import { getImage } from 'astro:assets';
+import heroImage from '../assets/img/hero_home.png';
+import { businessJsonLd } from '../lib/seo';
 
 interface Props {
   title?: string;
   description?: string;
   /** true: pide a los buscadores no indexar la página (p. ej. /gracias) */
   noindex?: boolean;
+  /** Imagen para la vista previa al compartir (WhatsApp, Facebook…). Por defecto, la foto del hero. */
+  image?: ImageMetadata;
+  /** Texto alternativo de esa imagen */
+  imageAlt?: string;
 }
 
 const {
   noindex = false,
-  // TODO SEO: con la zona de servicio confirmada (CDMX) conviene cerrar el title con "… de albercas en CDMX"
-  title = 'ToolPool · Construcción y mantenimiento de albercas',
-  description = 'Construimos, mantenemos y rehabilitamos albercas y jacuzzis para casas, condominios, hoteles y desarrolladoras. Cotiza por WhatsApp.',
+  title = 'Mantenimiento y construcción de albercas en CDMX | ToolPool',
+  description = 'Construimos, mantenemos y rehabilitamos albercas y jacuzzis en CDMX para casas, condominios, hoteles y desarrolladoras. Cotiza por WhatsApp.',
+  image = heroImage,
+  imageAlt = 'Alberca techada con carril de nado',
 } = Astro.props;
+
+// URLs absolutas (site está en astro.config.mjs; si faltara, se usa el origen de la petición)
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL(Astro.url.pathname, site).href;
+// Vista previa al compartir: 1200×630 es el tamaño que esperan WhatsApp, Facebook y X
+const ogImage = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+const ogImageUrl = new URL(ogImage.src, site).href;
+const jsonLd = businessJsonLd({ site, logo: new URL('/icon-512.png', site).href, image: ogImageUrl });
 ---
 
 <!doctype html>
@@ -33,14 +49,25 @@ const {
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
-    {/* Fuentes: Instrument Sans (Google Fonts) y Century Gothic (local, declarada en global.css) */}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap"
-      rel="stylesheet"
-    />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+
+    {/* Vista previa al compartir el enlace (WhatsApp, Facebook, X) */}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ToolPool" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {/* Datos del negocio para buscadores (src/lib/seo.ts) */}
+    <script type="application/ld+json" set:html={jsonLd} />
+
+    {/* Fuentes: Instrument Sans (paquete local, importada en global.css) y Century Gothic (public/fonts) */}
     {/* El título del hero usa Century Gothic regular: se precarga para que no parpadee */}
     <link rel="preload" href="/fonts/century-gothic-regular.woff2" as="font" type="font/woff2" crossorigin />
   </head>

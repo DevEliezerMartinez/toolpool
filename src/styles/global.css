@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Instrument Sans servida desde el propio sitio (pesos 400–700, normal e itálica) */
+@import "@fontsource-variable/instrument-sans/wght.css";
+@import "@fontsource-variable/instrument-sans/wght-italic.css";
 
 @theme {
   /* Colores aproximados del mockup: ajustar cuando haya guía de marca */
@@ -11,11 +14,11 @@
 
   /*
     Tipografía: el proyecto solo usa estas 2 familias (con sus pesos e itálicas).
-    - Instrument Sans: texto general. Se carga desde Google Fonts en BaseLayout.astro.
+    - Instrument Sans: texto general. Paquete @fontsource-variable (importado arriba), sin Google Fonts.
     - Century Gothic: títulos, eyebrows y frases en itálica. Archivos en public/fonts.
     No hay familia serif: los acentos van en Century Gothic itálica (clase font-display + italic).
   */
-  --font-sans: 'Instrument Sans', sans-serif;
+  --font-sans: 'Instrument Sans Variable', sans-serif;
   --font-display: 'Century Gothic', sans-serif;
 }
 
