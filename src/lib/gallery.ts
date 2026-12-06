@@ -1,61 +1,64 @@
 /**
  * Fotos de src/assets/img/galeria que usa el sitio.
- * Los archivos conservan el nombre con el que llegaron ("WhatsApp Image 2026-11-20 at <id>.jpeg").
+ * Los archivos se nombran <tipo>_NN.jpeg (alberca_01, jacuzzi_03, limpieza_02, cuarto-maquinas_01…)
+ * y su id es el nombre sin extensión.
  * Para usar una foto más: impórtala aquí, agrégala al mapa y pídela con photo('<id>').
  * Se importan una por una (y no toda la carpeta) para que al publicar solo viajen las que se usan.
  */
 import agua from '../assets/img/agua.webp';
-import p383805 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.38 PM (5).jpeg';
-import p3839 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.39 PM.jpeg';
-import p384001 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.40 PM (1).jpeg';
-import p384003 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.40 PM (3).jpeg';
-import p384102 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.41 PM (2).jpeg';
-import p384204 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.42 PM (4).jpeg';
-import p384303 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.43 PM (3).jpeg';
-import p384304 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.43 PM (4).jpeg';
-import p384401 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.44 PM (1).jpeg';
-import p384402 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.44 PM (2).jpeg';
-import p384601 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.46 PM (1).jpeg';
-import p384605 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.46 PM (5).jpeg';
-import p384606 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.46 PM (6).jpeg';
-import p3837 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.37 PM.jpeg';
-import p3838 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.38 PM.jpeg';
-import p384005 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.40 PM (5).jpeg';
-import p384106 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.41 PM (6).jpeg';
-import p384404 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.44 PM (4).jpeg';
-import p384502 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.45 PM (2).jpeg';
-import p384504 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.45 PM (4).jpeg';
-import p384602 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.46 PM (2).jpeg';
-import p384701 from '../assets/img/galeria/WhatsApp Image 2026-11-20 at 3.38.47 PM (1).jpeg';
+import jacuzzi02 from '../assets/img/galeria/jacuzzi_02.jpeg';
+import alberca07 from '../assets/img/galeria/alberca_07.jpeg';
+import jacuzzi04 from '../assets/img/galeria/jacuzzi_04.jpeg';
+import alberca20 from '../assets/img/galeria/alberca_20.jpeg';
+import limpieza02 from '../assets/img/galeria/limpieza_02.jpeg';
+import alberca19 from '../assets/img/galeria/alberca_19.jpeg';
+import alberca23 from '../assets/img/galeria/alberca_23.jpeg';
+import limpieza03 from '../assets/img/galeria/limpieza_03.jpeg';
+import alberca25 from '../assets/img/galeria/alberca_25.jpeg';
+import alberca26 from '../assets/img/galeria/alberca_26.jpeg';
+import jacuzzi06 from '../assets/img/galeria/jacuzzi_06.jpeg';
+import alberca37 from '../assets/img/galeria/alberca_37.jpeg';
+import cuartoMaquinas03 from '../assets/img/galeria/cuarto-maquinas_03.jpeg';
+import alberca02 from '../assets/img/galeria/alberca_02.jpeg';
+import alberca04 from '../assets/img/galeria/alberca_04.jpeg';
+import alberca11 from '../assets/img/galeria/alberca_11.jpeg';
+import alberca15 from '../assets/img/galeria/alberca_15.jpeg';
+import alberca27 from '../assets/img/galeria/alberca_27.jpeg';
+import alberca31 from '../assets/img/galeria/alberca_31.jpeg';
+import alberca32 from '../assets/img/galeria/alberca_32.jpeg';
+import jacuzzi07 from '../assets/img/galeria/jacuzzi_07.jpeg';
+import jacuzzi08 from '../assets/img/galeria/jacuzzi_08.jpeg';
+import destacada from '../assets/img/galeria/destacada.jpeg';
 
 const photos: Record<string, ImageMetadata> = {
-  '3.38.38 PM (5)': p383805, // jacuzzi exterior con deck gris
-  '3.38.39 PM': p3839, // alberca techada de agua clara
-  '3.38.40 PM (1)': p384001, // jacuzzi con muro de piedra
-  '3.38.40 PM (3)': p384003, // alberca de borde infinito, mosaico azul
-  '3.38.41 PM (2)': p384102, // limpieza de alberca techada
-  '3.38.42 PM (4)': p384204, // alberca iluminada de noche
-  '3.38.43 PM (3)': p384303, // alberca al pie de un edificio
-  '3.38.43 PM (4)': p384304, // limpieza de alberca techada (otra toma)
-  '3.38.44 PM (1)': p384401, // alberca en jardín de casa blanca
-  '3.38.44 PM (2)': p384402, // alberca techada con ventanales
-  '3.38.46 PM (1)': p384601, // jacuzzi exterior en conjunto residencial
-  '3.38.46 PM (5)': p384605, // alberca residencial junto a jardín
-  '3.38.46 PM (6)': p384606, // cuarto de máquinas
-  '3.38.37 PM': p3837, // alberca residencial con muro gris
-  '3.38.38 PM': p3838, // alberca en jardín con pasto
-  '3.38.40 PM (5)': p384005, // alberca azul recién terminada
-  '3.38.41 PM (6)': p384106, // alberca residencial con escalones
-  '3.38.44 PM (4)': p384404, // alberca techada con mosaico azul
-  '3.38.45 PM (2)': p384502, // alberca techada con mosaico a rayas
-  '3.38.45 PM (4)': p384504, // alberca en jardín de casa
-  '3.38.46 PM (2)': p384602, // jacuzzi exterior con camastros
-  '3.38.47 PM (1)': p384701, // jacuzzi interior
+  'jacuzzi_02': jacuzzi02, // jacuzzi exterior con deck gris
+  'alberca_07': alberca07, // alberca techada de agua clara
+  'jacuzzi_04': jacuzzi04, // jacuzzi con muro de piedra
+  'alberca_20': alberca20, // alberca de borde infinito, mosaico azul
+  'limpieza_02': limpieza02, // limpieza de alberca techada
+  'alberca_19': alberca19, // alberca iluminada de noche
+  'alberca_23': alberca23, // alberca al pie de un edificio
+  'limpieza_03': limpieza03, // limpieza de alberca techada (otra toma)
+  'alberca_25': alberca25, // alberca en jardín de casa blanca
+  'alberca_26': alberca26, // alberca techada con ventanales
+  'jacuzzi_06': jacuzzi06, // jacuzzi exterior en conjunto residencial
+  'alberca_37': alberca37, // alberca residencial junto a jardín
+  'cuarto-maquinas_03': cuartoMaquinas03, // cuarto de máquinas
+  'alberca_02': alberca02, // alberca residencial con muro gris
+  'alberca_04': alberca04, // alberca en jardín con pasto
+  'alberca_11': alberca11, // alberca azul recién terminada
+  'alberca_15': alberca15, // alberca residencial con escalones
+  'alberca_27': alberca27, // alberca techada con mosaico azul
+  'alberca_31': alberca31, // alberca techada con mosaico a rayas
+  'alberca_32': alberca32, // alberca en jardín de casa
+  'jacuzzi_07': jacuzzi07, // jacuzzi exterior con camastros
+  'jacuzzi_08': jacuzzi08, // jacuzzi interior
+  'destacada': destacada, // foto vertical: alberca de mosaico negro con estrellas y escudo, junto a un muro verde
 };
 
 /**
  * Valor CSS de la foto de agua que se ve dentro del texto con la clase .water-text (global.css).
- * src/assets/img/agua.webp es un recorte del agua de la foto '3.38.40 PM (3)' (alberca de borde
+ * src/assets/img/agua.webp es un recorte del agua de la foto 'alberca_10' (alberca de borde
  * infinito), con el contraste de las ondas realzado y pasado a tonos de azul de la marca para que
  * se note dentro del texto y se lea sobre blanco.
  * Uso: style={`--water: ${waterTexture()}`}
