@@ -19,12 +19,12 @@ import PageHero from '../components/ui/PageHero.astro';
 import Container from '../components/ui/Container.astro';
 
 // ── Datos que debe completar la clienta ──────────────────────────────────────────────────────
-const responsable = '[NOMBRE COMPLETO O RAZÓN SOCIAL DEL RESPONSABLE]';
-const domicilio = '[DOMICILIO: CALLE, NÚMERO, COLONIA, MUNICIPIO, ESTADO, C.P.]';
+const responsable = 'Cesar Osvaldo Peinado Linares';
+const domicilio = 'Puentecilla #56, Santa Rosa Xochiac, Cuajimalpa de Morelos, Ciudad de México, C.P. 01830';
 const correo = 'gerencia@toolpool.mx';
-const fecha = '[FECHA DE PUBLICACIÓN]';
+const fecha = '7 de diciembre de 2026';
 // ¿Se usarán los datos para enviar promociones o novedades? true = sí, false = no, null = sin decidir
-const usaPromociones = null as boolean | null;
+const usaPromociones = true as boolean | null;
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
 const pending = (value: string) => value.startsWith('[');
