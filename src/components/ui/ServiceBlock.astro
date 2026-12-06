@@ -1,10 +1,15 @@
 ---
 /**
  * Bloque imagen + texto de la página de servicios.
- * El contenido (párrafos, lista, enlace) se escribe en la página vía slot.
+ * El contenido (párrafos, lista) se escribe en la página vía slot.
+ * Cada servicio cierra con dos acciones: la principal (WhatsApp, con un texto y un mensaje propios
+ * del servicio) y la secundaria (bajar al formulario con el servicio ya elegido).
  */
+import { Icon } from 'astro-icon/components';
 import Container from './Container.astro';
+import Button from './Button.astro';
 import { Image } from 'astro:assets';
+import { whatsappUrl } from '../../lib/whatsapp';
 
 interface Props {
   id: string;
@@ -13,11 +18,15 @@ interface Props {
   tagline: string;
   image: ImageMetadata;
   imageAlt: string;
+  /** Texto del botón principal, p. ej. "Agenda tu mantenimiento" */
+  ctaLabel: string;
+  /** Mensaje prellenado de WhatsApp para ese botón */
+  ctaMessage: string;
   /** Pone la imagen a la derecha en desktop */
   reverse?: boolean;
 }
 
-const { id, number, title, tagline, image, imageAlt, reverse = false } = Astro.props;
+const { id, number, title, tagline, image, imageAlt, ctaLabel, ctaMessage, reverse = false } = Astro.props;
 ---
 
 <section id={id} class="py-12 sm:py-16">
@@ -40,12 +49,14 @@ const { id, number, title, tagline, image, imageAlt, reverse = false } = Astro.p
       <div class="mt-4 space-y-4 text-navy/80 [&_a]:font-semibold [&_a]:text-brand-dark [&_a:hover]:underline [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_ul]:text-sm">
         <slot />
       </div>
-      {/* Baja al formulario de la página con este servicio ya elegido */}
-      <a
-        href="#formulario"
-        data-form-tipo={title}
-        class="mt-3 inline-block text-sm text-navy/70 underline hover:text-navy">Prefiero que me contacten</a
-      >
+      <div class="mt-6 flex flex-wrap gap-3">
+        <Button href={whatsappUrl(ctaMessage)} class="gap-2">
+          <Icon aria-hidden="true" name="simple-icons:whatsapp" class="size-4" />
+          {ctaLabel}
+        </Button>
+        {/* Baja al formulario de la página con este servicio ya elegido */}
+        <Button href="#formulario" variant="outline-accent" data-form-tipo={title}>Prefiero que me contacten</Button>
+      </div>
     </div>
   </Container>
 </section>
