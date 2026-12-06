@@ -7,17 +7,24 @@
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import ProjectGallery from './ProjectGallery.astro';
+import ZoomablePhoto from './ZoomablePhoto.astro';
 import { photo } from '../../lib/gallery';
 import { whatsappUrl } from '../../lib/whatsapp';
 
+// Foto destacada: es vertical y queda fija a la izquierda de la galería, sin importar el tab
+const featured = {
+  src: photo('destacada'),
+  alt: 'Alberca de mosaico negro con estrellas blancas y un escudo al centro, junto a un muro verde',
+};
+
 // Las 6 fotos del tab de Mantenimiento son las que muestra el mockup
 const mantenimiento = [
-  { src: photo('3.38.38 PM (5)'), alt: 'Jacuzzi exterior con deck gris' },
-  { src: photo('3.38.44 PM (1)'), alt: 'Alberca en el jardín de una casa' },
-  { src: photo('3.38.43 PM (3)'), alt: 'Alberca al pie de un edificio' },
-  { src: photo('3.38.44 PM (2)'), alt: 'Alberca techada con ventanales' },
-  { src: photo('3.38.40 PM (1)'), alt: 'Jacuzzi con muro de piedra' },
-  { src: photo('3.38.42 PM (4)'), alt: 'Alberca iluminada de noche' },
+  { src: photo('jacuzzi_02'), alt: 'Jacuzzi exterior con deck gris' },
+  { src: photo('alberca_25'), alt: 'Alberca en el jardín de una casa' },
+  { src: photo('alberca_23'), alt: 'Alberca al pie de un edificio' },
+  { src: photo('alberca_26'), alt: 'Alberca techada con ventanales' },
+  { src: photo('jacuzzi_04'), alt: 'Jacuzzi con muro de piedra' },
+  { src: photo('alberca_19'), alt: 'Alberca iluminada de noche' },
 ];
 
 // TODO imagen: las fotos de Construcción y Rehabilitación son una selección PROVISIONAL de la
@@ -103,15 +110,29 @@ const tabClass =
       </div>
     </div>
 
-    <div class="mt-10" data-animate="fade-up">
-      <div role="tabpanel" id="panel-mantenimiento" aria-labelledby="tab-mantenimiento" tabindex="0">
-        <ProjectGallery category="Mantenimiento" images={mantenimiento} />
-      </div>
-      <div role="tabpanel" id="panel-construccion" aria-labelledby="tab-construccion" tabindex="0" hidden>
-        <ProjectGallery category="Construcción" images={construccion} />
-      </div>
-      <div role="tabpanel" id="panel-rehabilitacion" aria-labelledby="tab-rehabilitacion" tabindex="0" hidden>
-        <ProjectGallery category="Rehabilitación" images={rehabilitacion} />
+    {/* Destacada (1/4, vertical, toma la altura de la galería) + galería del tab (3/4). En móvil, una arriba de otra */}
+    <div class="mt-10 grid gap-2 lg:grid-cols-4" data-animate="fade-up">
+      <ZoomablePhoto
+        src={featured.src}
+        alt={featured.alt}
+        sizes="(min-width: 1024px) 25vw, 100vw"
+        class="aspect-[4/5] lg:aspect-auto"
+      >
+        <span class="absolute top-2 left-2 rounded-sm bg-white px-2 py-1 font-display text-xs tracking-wide text-navy uppercase italic">
+          Destacado
+        </span>
+      </ZoomablePhoto>
+
+      <div class="lg:col-span-3">
+        <div role="tabpanel" id="panel-mantenimiento" aria-labelledby="tab-mantenimiento" tabindex="0">
+          <ProjectGallery category="Mantenimiento" images={mantenimiento} />
+        </div>
+        <div role="tabpanel" id="panel-construccion" aria-labelledby="tab-construccion" tabindex="0" hidden>
+          <ProjectGallery category="Construcción" images={construccion} />
+        </div>
+        <div role="tabpanel" id="panel-rehabilitacion" aria-labelledby="tab-rehabilitacion" tabindex="0" hidden>
+          <ProjectGallery category="Rehabilitación" images={rehabilitacion} />
+        </div>
       </div>
     </div>
 
@@ -208,7 +229,7 @@ const tabClass =
   const caption = lightbox.querySelector<HTMLElement>('[data-lightbox-caption]')!;
   const photoButtons = [...document.querySelectorAll<HTMLButtonElement>('#proyectos [data-lightbox-src]')];
 
-  let photos: HTMLButtonElement[] = []; // las fotos del tab abierto
+  let photos: HTMLButtonElement[] = []; // la destacada y las fotos del tab abierto
   let current = 0;
 
   function show(index: number) {
@@ -223,7 +244,8 @@ const tabClass =
   }
 
   function open(photo: HTMLButtonElement) {
-    photos = [...photo.closest('[role="tabpanel"]')!.querySelectorAll<HTMLButtonElement>('[data-lightbox-src]')];
+    // Las que no están en un tab oculto: la destacada (va primero en la página) y las del tab abierto
+    photos = photoButtons.filter((p) => !p.closest('[hidden]'));
     show(photos.indexOf(photo));
     lightbox.showModal();
   }

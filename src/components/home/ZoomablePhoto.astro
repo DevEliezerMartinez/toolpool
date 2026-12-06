@@ -1,0 +1,38 @@
+---
+/**
+ * Foto de Proyectos que se abre en el visor en grande (el <dialog> y su script están en Projects.astro).
+ * La foto llena su caja recortándose; el tamaño de la caja lo pone quien la usa con `class`.
+ */
+import { Image, getImage } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  sizes: string;
+  class?: string;
+}
+
+const { src, alt, sizes, class: className } = Astro.props;
+
+// Versión grande para el visor: solo se descarga cuando se abre la foto
+const large = await getImage({ src, width: Math.min(1600, src.width), format: 'webp' });
+---
+
+<button
+  type="button"
+  class:list={['group relative cursor-zoom-in overflow-hidden rounded-md', className]}
+  data-lightbox-src={large.src}
+  data-lightbox-alt={alt}
+  aria-label={`Ver en grande: ${alt}`}
+>
+  <Image src={src} alt={alt} widths={[320, 480, 640, 960]} sizes={sizes} class="absolute inset-0 h-full w-full object-cover" />
+  <slot />
+  {/* Señal de que la foto se amplía: fija en táctil; con ratón, al pasar el cursor o enfocar */}
+  <span
+    class="absolute right-2 bottom-2 flex h-8 w-8 items-center justify-center rounded-sm bg-navy text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100"
+    aria-hidden="true"
+  >
+    <Icon name="lucide:maximize-2" class="size-4" />
+  </span>
+</button>
