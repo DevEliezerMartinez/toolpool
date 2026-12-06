@@ -1,7 +1,16 @@
 /** Número de WhatsApp de ToolPool: 52 (México) + 10 dígitos. */
-const WHATSAPP_NUMBER = '525574978784';
+export const WHATSAPP_NUMBER = '525574978784';
 
 export const PHONE_DISPLAY = '55 7497 8784';
+
+/** Enlace para llamar (mismo número que WhatsApp). */
+export const PHONE_TEL = `tel:+${WHATSAPP_NUMBER}`;
+
+/** Correo público de contacto. (El aviso de privacidad usa gerencia@, que es el del responsable.) */
+export const EMAIL = 'contacto@toolpool.mx';
+
+/** Horario de atención. Si cambia, actualizar también OPENING_HOURS en src/lib/seo.ts. */
+export const HOURS = 'Lunes a viernes, 9:00 a 18:00';
 
 /** Tienda de ToolPool en Mercado Libre. */
 export const MERCADO_LIBRE_URL = 'https://listado.mercadolibre.com.mx/_CustId_2530901467';

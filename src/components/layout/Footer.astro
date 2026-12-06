@@ -2,7 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import Container from '../ui/Container.astro';
 import Logo from '../ui/Logo.astro';
-import { whatsappUrl, PHONE_DISPLAY, MERCADO_LIBRE_URL } from '../../lib/whatsapp';
+import { whatsappUrl, PHONE_DISPLAY, PHONE_TEL, EMAIL, HOURS, MERCADO_LIBRE_URL } from '../../lib/whatsapp';
 import { socialLinks } from '../../lib/social';
 ---
 
@@ -43,6 +43,7 @@ import { socialLinks } from '../../lib/social';
           <li><a href="/nosotros" class="hover:text-white">Somos ToolPool</a></li>
           <li><a href="/servicios#proyectos" class="hover:text-white">Proyectos</a></li>
           <li><a href="/preguntas-frecuentes" class="hover:text-white">Preguntas frecuentes</a></li>
+          <li><a href="/contacto" class="hover:text-white">Contacto</a></li>
         </ul>
       </div>
 
@@ -54,7 +55,9 @@ import { socialLinks } from '../../lib/social';
               >WhatsApp {PHONE_DISPLAY}</a
             >
           </li>
-          <li>contacto@toolpool.mx</li>
+          <li><a href={PHONE_TEL} class="hover:text-white">Llamar {PHONE_DISPLAY}</a></li>
+          <li><a href={`mailto:${EMAIL}`} class="hover:text-white">{EMAIL}</a></li>
+          <li class="text-white/60">{HOURS}</li>
           <li class="flex gap-4 pt-1">
             {
               socialLinks.map((s) => (

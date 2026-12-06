@@ -2,12 +2,12 @@
 import PageLayout from '../layouts/PageLayout.astro';
 import PageHero from '../components/ui/PageHero.astro';
 import ContactSection from '../components/home/ContactSection.astro';
-import { whatsappUrl, PHONE_DISPLAY } from '../lib/whatsapp';
+import { whatsappUrl, PHONE_DISPLAY, PHONE_TEL, EMAIL, HOURS } from '../lib/whatsapp';
 ---
 
 <PageLayout
-  title="Contacto | ToolPool"
-  description="Cuéntanos de tu alberca: déjanos tus datos o escríbenos por WhatsApp y te ayudamos a encontrar la mejor solución."
+  title="Contacto y cotización por WhatsApp | ToolPool"
+  description="Cuéntanos de tu alberca: déjanos tus datos, escríbenos por WhatsApp o llámanos y te ayudamos a encontrar la mejor solución en CDMX."
 >
   <PageHero eyebrow="Contacto" title="Cuéntanos de tu alberca, nosotros nos encargamos">
     <p>Proyecto nuevo, renovación o mantenimiento: escríbenos y te ayudamos a encontrar la mejor solución.</p>
@@ -15,11 +15,15 @@ import { whatsappUrl, PHONE_DISPLAY } from '../lib/whatsapp';
 
   <ContactSection eyebrow="Escríbenos" title="Déjanos tus datos y te contactamos">
     <p>Cuéntanos qué necesita tu alberca o jacuzzi y te respondemos por WhatsApp.</p>
-    <p>
-      ¿Prefieres escribirnos directo?{' '}
-      <a href={whatsappUrl('Hola, tengo una pregunta.')} target="_blank" rel="noopener">WhatsApp {PHONE_DISPLAY}</a>
-    </p>
-    {/* TODO: correo real y horario de atención */}
+    <p>¿Prefieres contactarnos directo?</p>
+    <ul class="space-y-2">
+      <li>
+        WhatsApp: <a href={whatsappUrl('Hola, tengo una pregunta.')} target="_blank" rel="noopener">{PHONE_DISPLAY}</a>
+      </li>
+      <li>Teléfono: <a href={PHONE_TEL}>{PHONE_DISPLAY}</a></li>
+      <li>Correo: <a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+    </ul>
+    <p class="text-sm">Horario de atención: {HOURS}</p>
     <p class="text-sm">Zona de servicio: CDMX, área metropolitana y república mexicana</p>
   </ContactSection>
 </PageLayout>
