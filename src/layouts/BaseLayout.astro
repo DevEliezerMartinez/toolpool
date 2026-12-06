@@ -5,9 +5,12 @@ import CookieBanner from '../components/layout/CookieBanner.astro';
 interface Props {
   title?: string;
   description?: string;
+  /** true: pide a los buscadores no indexar la página (p. ej. /gracias) */
+  noindex?: boolean;
 }
 
 const {
+  noindex = false,
   // TODO SEO: con la zona de servicio confirmada (CDMX) conviene cerrar el title con "… de albercas en CDMX"
   title = 'ToolPool · Construcción y mantenimiento de albercas',
   description = 'Construimos, mantenemos y rehabilitamos albercas y jacuzzis para casas, condominios, hoteles y desarrolladoras. Cotiza por WhatsApp.',
@@ -30,6 +33,7 @@ const {
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     {/* Fuentes: Instrument Sans (Google Fonts) y Century Gothic (local, declarada en global.css) */}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

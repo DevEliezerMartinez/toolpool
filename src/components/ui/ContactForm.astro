@@ -10,6 +10,7 @@ import { Icon } from 'astro-icon/components';
  * (opcionalmente data-form-producto="..."), o desde otra página con /contacto?tipo=Producto
  */
 import { whatsappUrl } from '../../lib/whatsapp';
+import { products } from '../../lib/products';
 
 const fieldClass =
   'mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-navy outline-none focus:border-brand focus:ring-2 focus:ring-brand/30';
@@ -49,7 +50,7 @@ const fieldClass =
     </select>
   </label>
 
-  {/* Combobox: se puede elegir una sugerencia o escribir otro producto. Para sumar productos, agrega un <option>. */}
+  {/* Combobox: se puede elegir una sugerencia o escribir otro producto. Las sugerencias salen de src/lib/products.ts. */}
   <label class="block text-sm font-medium sm:col-span-2" data-producto-field hidden>
     Producto
     <input
@@ -61,10 +62,7 @@ const fieldClass =
       class={fieldClass}
     />
     <datalist id="productos-sugeridos">
-      <option value="Kit de empaques"></option>
-      <option value="Timer mecánico"></option>
-      <option value="Sellador Pool Putty"></option>
-      <option value="Kit analizador de cloro y pH"></option>
+      {products.map((p) => <option value={p.name} />)}
     </datalist>
   </label>
 
@@ -81,9 +79,10 @@ const fieldClass =
   <div class="sm:col-span-2">
     <button
       type="submit"
-      class="inline-flex items-center justify-center bg-amber px-6 py-3 text-sm font-medium text-navy transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
+      class="group inline-flex items-center justify-center gap-2 bg-amber px-6 py-3 text-sm font-medium text-navy transition hover:brightness-95 disabled:cursor-wait disabled:opacity-80"
     >
-      Enviar mis datos
+      <Icon aria-hidden="true" name="lucide:loader-circle" class="hidden size-4 animate-spin group-disabled:inline-block" />
+      <span data-submit-label>Enviar mis datos</span>
     </button>
     <p class="mt-3 text-xs text-navy/60">
       Usamos tus datos solo para contactarte. Consulta nuestro
@@ -93,19 +92,44 @@ const fieldClass =
 
   <p class="hidden rounded-md p-4 text-sm sm:col-span-2" role="status" aria-live="polite" data-form-status></p>
 
-  {/* Respaldo si el envío falla */}
-  <p class="hidden text-sm sm:col-span-2" data-form-fallback>
+  {/* Respaldo si el envío falla: el script cambia el enlace por uno con los datos que la persona escribió */}
+  <p class="hidden sm:col-span-2" data-form-fallback>
     <a
       href={whatsappUrl('Hola, tengo una pregunta.')}
       target="_blank"
       rel="noopener"
-      class="font-semibold text-brand-dark hover:underline">Escríbenos por WhatsApp <Icon aria-hidden="true" name="lucide:arrow-right" class="inline-block size-[1em] align-[-0.125em]" /></a
+      data-fallback-link
+      class="inline-flex items-center gap-2 bg-[#25D366] px-5 py-3 text-sm font-medium text-white transition hover:brightness-95"
+      ><Icon aria-hidden="true" name="simple-icons:whatsapp" class="size-5" /> Enviar mis datos por WhatsApp</a
     >
   </p>
 </form>
 
 <script>
+  import { whatsappUrl } from '../../lib/whatsapp';
+
   const ENDPOINT = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
+  // Guardar en Google Sheets puede tardar varios segundos; pasado este tiempo se ofrece WhatsApp.
+  const TIEMPO_LIMITE_MS = 45000;
+
+  // Mensajes mientras se guarda: [segundos desde que se envió, texto]
+  const AVISOS: [number, string][] = [
+    [0, 'Enviando tus datos…'],
+    [3, 'Guardando tu solicitud…'],
+    [8, 'Ya casi está listo…'],
+    [16, 'Está tardando un poco más de lo normal. Gracias por esperar…'],
+  ];
+
+  type Payload = {
+    id: string;
+    nombre: string;
+    whatsapp: string;
+    tipo: string;
+    producto: string;
+    mensaje: string;
+    pagina: string;
+    empresa: string;
+  };
 
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
 
@@ -116,7 +140,33 @@ const fieldClass =
     const productoField = form.querySelector<HTMLElement>('[data-producto-field]')!;
     const status = form.querySelector<HTMLElement>('[data-form-status]')!;
     const fallback = form.querySelector<HTMLElement>('[data-form-fallback]')!;
+    const fallbackLink = form.querySelector<HTMLAnchorElement>('[data-fallback-link]')!;
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+
+    // Botón en modo "enviando": deshabilitado, con ícono girando y el texto "Enviando…"
+    const setEnviando = (enviando: boolean) => {
+      submit.disabled = enviando;
+      submitLabel.textContent = enviando ? 'Enviando…' : 'Enviar mis datos';
+    };
+
+    // Va cambiando el aviso según pasa el tiempo; devuelve la función para detenerlo.
+    const avisosDeProgreso = () => {
+      const timers = AVISOS.map(([s, texto]) => setTimeout(() => showStatus('info', texto), s * 1000));
+      return () => timers.forEach(clearTimeout);
+    };
+
+    // Id del envío: si la respuesta se pierde (la fila sí se guardó pero el navegador no pudo leer la
+    // respuesta) y la persona reintenta con los mismos datos, se manda el mismo id y el script de
+    // Google responde con el folio ya guardado en lugar de duplicar la fila.
+    let ultimoIntento = { firma: '', id: '' };
+    const idPara = (firma: string) => {
+      if (firma !== ultimoIntento.firma) {
+        const id = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        ultimoIntento = { firma, id };
+      }
+      return ultimoIntento.id;
+    };
 
     const syncProducto = () => {
       const show = tipo.value === 'Producto';
@@ -141,6 +191,40 @@ const fieldClass =
       fallback.classList.toggle('hidden', kind !== 'error');
     };
 
+    const clearStatus = () => {
+      status.className = 'hidden';
+      status.textContent = '';
+      fallback.classList.add('hidden');
+    };
+
+    // Respaldo: si no pudimos guardar, la persona manda los mismos datos por WhatsApp sin reescribirlos.
+    const mostrarRespaldo = (p: Omit<Payload, 'id' | 'pagina' | 'empresa'>, motivo: string) => {
+      const interes = [p.tipo, p.producto].filter(Boolean).join(' · ');
+      const texto = [
+        `Hola, soy ${p.nombre}.`,
+        interes && `Me interesa: ${interes}.`,
+        p.mensaje && (/[.!?]$/.test(p.mensaje) ? p.mensaje : `${p.mensaje}.`),
+        `Mi WhatsApp: ${p.whatsapp}.`,
+      ]
+        .filter(Boolean)
+        .join(' ');
+      fallbackLink.href = whatsappUrl(texto);
+      showStatus('error', motivo);
+      (window as any).clarity?.('event', 'envio_formulario_fallido');
+    };
+
+    const FALLO_GENERAL =
+      'No pudimos guardar tus datos; parece que hay un inconveniente de nuestro lado. Envíanoslos por WhatsApp y te atendemos ahí mismo.';
+
+    // Al volver con "Atrás" (por ejemplo desde /gracias) el navegador puede restaurar la página tal
+    // como estaba: se limpia el aviso y se reactiva el botón para poder enviar otra solicitud.
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      clearStatus();
+      setEnviando(false);
+      ultimoIntento = { firma: '', id: '' };
+    });
+
     tipo.addEventListener('change', syncProducto);
 
     // Enlaces de la página que llevan al formulario con el tipo ya elegido
@@ -162,49 +246,82 @@ const fieldClass =
       whatsapp.setCustomValidity(digits.length === 10 ? '' : 'Escribe tu WhatsApp a 10 dígitos.');
       if (!form.reportValidity()) return;
 
-      if (!ENDPOINT) {
-        showStatus('error', 'El formulario aún no está conectado. Mientras tanto, escríbenos por WhatsApp.');
-        return;
-      }
-
       const data = new FormData(form);
-      const payload = {
+      const datos = {
         nombre: String(data.get('nombre')).trim(),
         whatsapp: digits,
         tipo: tipo.value,
         producto: String(data.get('producto') ?? '').trim(),
         mensaje: String(data.get('mensaje') ?? '').trim(),
+      };
+
+      if (!ENDPOINT) {
+        mostrarRespaldo(datos, FALLO_GENERAL);
+        return;
+      }
+
+      const payload: Payload = {
+        ...datos,
+        id: idPara(JSON.stringify(datos)),
         pagina: location.pathname + '#formulario',
         empresa: String(data.get('empresa') ?? ''),
       };
 
-      submit.disabled = true;
-      showStatus('info', 'Enviando…');
+      setEnviando(true);
+      const detenerAvisos = avisosDeProgreso();
 
+      const limite = new AbortController();
+      const temporizador = setTimeout(() => limite.abort(), TIEMPO_LIMITE_MS);
+
+      let result: { ok?: boolean; folio?: string; error?: string };
       try {
         // text/plain evita la verificación previa (preflight) que Apps Script no responde
         const response = await fetch(ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload),
+          signal: limite.signal,
         });
-        const result = await response.json();
-        if (!result.ok) throw new Error(result.error ?? 'Respuesta inválida');
-
-        form.reset();
-        syncProducto();
-        showStatus(
-          'ok',
-          result.folio
-            ? `Recibimos tus datos. Tu folio es ${result.folio}; te contactamos pronto por WhatsApp.`
-            : 'Recibimos tus datos; te contactamos pronto por WhatsApp.',
-        );
-        (window as any).clarity?.('event', 'envio_formulario');
+        result = await response.json();
       } catch {
-        showStatus('error', 'No pudimos enviar tus datos. Inténtalo de nuevo o escríbenos por WhatsApp.');
+        // Sin conexión, tiempo agotado o una respuesta que el navegador no pudo leer
+        detenerAvisos();
+        mostrarRespaldo(datos, FALLO_GENERAL);
+        setEnviando(false);
+        return;
       } finally {
-        submit.disabled = false;
+        clearTimeout(temporizador);
       }
+      detenerAvisos();
+
+      if (!result?.ok) {
+        // El script rechazó los datos (p. ej. "WhatsApp inválido") o no pudo guardarlos
+        const motivo = result?.error && result.error !== 'Error al guardar' ? `${result.error}. ` : '';
+        mostrarRespaldo(datos, motivo ? `${motivo}Revisa tus datos o envíanoslos por WhatsApp.` : FALLO_GENERAL);
+        setEnviando(false);
+        return;
+      }
+
+      (window as any).clarity?.('event', 'envio_formulario');
+
+      // Datos para personalizar /gracias. Van en sessionStorage y no en la URL para que no queden
+      // en el historial ni en las analíticas.
+      try {
+        sessionStorage.setItem(
+          'toolpool:solicitud',
+          JSON.stringify({ nombre: payload.nombre, folio: result.folio ?? '', tipo: payload.tipo }),
+        );
+      } catch {
+        // Sin sessionStorage: /gracias se muestra con el texto general
+      }
+
+      form.reset();
+      syncProducto();
+      ultimoIntento = { firma: '', id: '' };
+      showStatus('ok', '¡Listo! Recibimos tus datos. Te llevamos a la confirmación…');
+      submitLabel.textContent = '¡Listo!';
+      // Una pausa breve para que se alcance a leer el "¡Listo!" antes de cambiar de página
+      setTimeout(() => (location.href = '/gracias'), 700);
     });
   }
 </script>

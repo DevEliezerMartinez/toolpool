@@ -3,6 +3,7 @@ import { Icon } from 'astro-icon/components';
 import Container from '../ui/Container.astro';
 import Logo from '../ui/Logo.astro';
 import { whatsappUrl, PHONE_DISPLAY, MERCADO_LIBRE_URL } from '../../lib/whatsapp';
+import { socialLinks } from '../../lib/social';
 ---
 
 <footer class="bg-navy text-white">
@@ -55,13 +56,13 @@ import { whatsappUrl, PHONE_DISPLAY, MERCADO_LIBRE_URL } from '../../lib/whatsap
           </li>
           <li>contacto@toolpool.mx</li>
           <li class="flex gap-4 pt-1">
-            <a
-              href="https://www.facebook.com/profile.php?id=61595525404876"
-              target="_blank"
-              rel="noopener"
-              class="hover:text-white" aria-label="Facebook"><Icon aria-hidden="true" name="simple-icons:facebook" class="size-5" /></a>
-            <a href="https://www.instagram.com/toolpoolmx/" target="_blank" rel="noopener" class="hover:text-white" aria-label="Instagram"><Icon aria-hidden="true" name="simple-icons:instagram" class="size-5" /></a>
-            <a href="https://www.tiktok.com/@toolpool.mx" target="_blank" rel="noopener" class="hover:text-white" aria-label="TikTok"><Icon aria-hidden="true" name="simple-icons:tiktok" class="size-5" /></a>
+            {
+              socialLinks.map((s) => (
+                <a href={s.url} target="_blank" rel="noopener" class="hover:text-white" aria-label={s.name}>
+                  <Icon aria-hidden="true" name={s.icon} class="size-5" />
+                </a>
+              ))
+            }
           </li>
           <li class="text-white/50">Zona de servicio: CDMX</li>
         </ul>

@@ -1,0 +1,157 @@
+---
+/**
+ * Página a la que llega la persona después de enviar el formulario (ContactForm.astro).
+ * El formulario deja en sessionStorage ('toolpool:solicitud') el nombre, el folio y el tipo,
+ * y el script de abajo personaliza la página con esos datos. No van en la URL: así no quedan en el
+ * historial ni en las analíticas. Si alguien abre /gracias directo, la página se lee bien sin ellos.
+ * Narrativa: 1) gracias y confirmación → 2) qué sigue → 3) mientras tanto, redes → 4) si es urgente, WhatsApp.
+ */
+import { Icon } from 'astro-icon/components';
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Container from '../components/ui/Container.astro';
+import Button from '../components/ui/Button.astro';
+import { whatsappUrl } from '../lib/whatsapp';
+import { socialLinks } from '../lib/social';
+
+const steps = [
+  {
+    icon: 'lucide:clipboard-check',
+    title: 'Revisamos tu solicitud',
+    text: 'Leemos lo que nos contaste para llegar a la conversación ya con contexto.',
+  },
+  {
+    icon: 'lucide:message-circle',
+    title: 'Te escribimos por WhatsApp',
+    text: 'Te contactamos al número que nos dejaste para resolver dudas y conocer los detalles.',
+  },
+  {
+    icon: 'lucide:clipboard-list',
+    title: 'Te proponemos el siguiente paso',
+    text: 'Una visita, una cotización o la recomendación del producto adecuado, según lo que necesites.',
+  },
+];
+---
+
+<PageLayout
+  title="Gracias | ToolPool"
+  description="Recibimos tu solicitud. Pronto te contactamos por WhatsApp."
+  noindex
+>
+  <PageHero eyebrow="Solicitud recibida" title="¡Gracias por escribirnos!">
+    <p>
+      Recibimos tus datos y ya están con nuestro equipo. Pronto te escribimos por WhatsApp para platicar de tu
+      alberca o jacuzzi.
+    </p>
+    <p class="mt-4 hidden text-base text-navy" data-folio-wrap>
+      Tu folio es <strong class="font-semibold text-brand-dark" data-folio></strong>. Tenlo a la mano por si
+      nos escribes.
+    </p>
+  </PageHero>
+
+  {/* Qué sigue */}
+  <section class="bg-white py-14 sm:py-20">
+    <Container>
+      <h2 class="text-2xl font-semibold text-brand sm:text-3xl" data-animate="fade-up">¿Qué sigue?</h2>
+      <ol class="mt-10 grid gap-8 sm:grid-cols-3" data-animate="stagger">
+        {
+          steps.map((step, i) => (
+            <li class="flex flex-col gap-3">
+              <span class="flex items-center gap-3 text-sm font-semibold text-accent">
+                <span class="flex size-10 items-center justify-center rounded-full bg-sky-soft text-brand">
+                  <Icon aria-hidden="true" name={step.icon} class="size-5" />
+                </span>
+                Paso {i + 1}
+              </span>
+              <h3 class="text-lg font-medium">{step.title}</h3>
+              <p class="text-sm text-navy/80">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </Container>
+  </section>
+
+  {/* Mientras tanto: redes */}
+  <section class="bg-sky-soft py-14 sm:py-20">
+    <Container>
+      <div class="max-w-2xl" data-animate="fade-up">
+        <h2 class="text-2xl font-semibold text-brand sm:text-3xl">Mientras tanto, conócenos</h2>
+        <p class="mt-4 text-navy/80">
+          En nuestras redes compartimos el trabajo de cada día: albercas que construimos, rehabilitamos y
+          mantenemos. Síguenos y ve cómo trabajamos antes de que platiquemos.
+        </p>
+      </div>
+      <ul class="mt-10 grid gap-4 sm:grid-cols-3" data-animate="stagger">
+        {
+          socialLinks.map((s) => (
+            <li>
+              <a
+                href={s.url}
+                target="_blank"
+                rel="noopener"
+                class="group flex h-full flex-col gap-3 rounded-md bg-white p-6 transition hover:shadow-md"
+              >
+                <span class="flex items-center justify-between">
+                  <Icon aria-hidden="true" name={s.icon} class="size-7 text-navy" />
+                  <Icon
+                    aria-hidden="true"
+                    name="lucide:arrow-up-right"
+                    class="size-5 text-accent transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </span>
+                <span>
+                  <span class="block text-lg font-medium">{s.name}</span>
+                  <span class="block text-sm text-navy/60">{s.handle}</span>
+                </span>
+                <span class="text-sm text-navy/80">{s.pitch}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </Container>
+  </section>
+
+  {/* Si es urgente */}
+  <section class="bg-white py-14 sm:py-16">
+    <Container class="max-w-3xl text-center" data-animate="fade-up">
+      <h2 class="text-2xl font-semibold text-brand sm:text-3xl">¿Es urgente?</h2>
+      <p class="mt-4 text-navy/80">
+        Si tu alberca no puede esperar, escríbenos directo por WhatsApp y te atendemos ahí.
+      </p>
+      <div class="mt-6 flex flex-wrap justify-center gap-4">
+        <Button href={whatsappUrl('Hola, acabo de enviar mis datos en el sitio y es urgente.')} data-whatsapp-urgente>
+          Escríbenos por WhatsApp
+        </Button>
+        <Button href="/" variant="outline-accent">Volver al inicio</Button>
+      </div>
+    </Container>
+  </section>
+</PageLayout>
+
+<script>
+  import { whatsappUrl } from '../lib/whatsapp';
+
+  try {
+    const raw = sessionStorage.getItem('toolpool:solicitud');
+    if (raw) {
+      const { nombre, folio } = JSON.parse(raw) as { nombre?: string; folio?: string };
+      const firstName = (nombre ?? '').trim().split(/\s+/)[0];
+
+      if (firstName) {
+        const title = document.querySelector('h1');
+        if (title) title.textContent = `¡Gracias, ${firstName}!`;
+      }
+
+      if (folio) {
+        document.querySelector('[data-folio]')!.textContent = folio;
+        document.querySelector('[data-folio-wrap]')!.classList.remove('hidden');
+        const urgent = document.querySelector<HTMLAnchorElement>('[data-whatsapp-urgente]');
+        if (urgent) urgent.href = whatsappUrl(`Hola, acabo de enviar mis datos en el sitio (folio ${folio}) y es urgente.`);
+      }
+    }
+  } catch {
+    // Sin sessionStorage o con datos inválidos: la página se queda con el texto general
+  }
+</script>

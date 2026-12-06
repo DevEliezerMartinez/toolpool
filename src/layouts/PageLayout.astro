@@ -9,12 +9,13 @@ interface Props {
   description?: string;
   /** overlay: transparente sobre el hero. solid: barra navy para páginas internas. */
   headerVariant?: 'overlay' | 'solid';
+  noindex?: boolean;
 }
 
-const { title, description, headerVariant = 'solid' } = Astro.props;
+const { title, description, headerVariant = 'solid', noindex = false } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} noindex={noindex}>
   <Header variant={headerVariant} />
   <main>
     <slot />
