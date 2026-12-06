@@ -72,3 +72,22 @@ export function photo(id: string): ImageMetadata {
   if (!image) throw new Error(`La foto de galería "${id}" no está registrada en src/lib/gallery.ts`);
   return image;
 }
+
+/**
+ * Antes y después de un mantenimiento (src/assets/img/antes-despues). Lo usa el comparador
+ * BeforeAfter en /servicios (bloque Mantenimiento) y en Proyectos de la portada.
+ * Las dos fotos no se tomaron desde el mismo punto: cada una lleva su encuadre para que la
+ * alberca coincida al deslizar. Si se cambian las fotos, reajustar beforeStyle y afterStyle.
+ */
+import antes from '../assets/img/antes-despues/antes.jpg';
+import despues from '../assets/img/antes-despues/despues.jpeg';
+
+export const mantenimientoAntesDespues = {
+  before: antes,
+  after: despues,
+  beforeAlt: 'Antes del mantenimiento: alberca residencial con hojas en el fondo y en la superficie',
+  afterAlt: 'Después del mantenimiento: la misma alberca con el fondo limpio y el agua transparente',
+  // Las dos se amplían igual (10 %) para poder moverlas en sentidos opuestos sin dejar bordes vacíos
+  beforeStyle: 'object-position: 50% 50%; transform: scale(1.1) translateX(3.2%)',
+  afterStyle: 'object-position: 50% 37%; transform: scale(1.1) translateX(-3.2%)',
+};

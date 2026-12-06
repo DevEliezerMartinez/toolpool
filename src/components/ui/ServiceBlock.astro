@@ -2,6 +2,7 @@
 /**
  * Bloque imagen + texto de la página de servicios.
  * El contenido (párrafos, lista) se escribe en la página vía slot.
+ * La imagen puede cambiarse por otro medio (p. ej. el comparador antes/después) con slot="media".
  * Cada servicio cierra con dos acciones: la principal (WhatsApp, con un texto y un mensaje propios
  * del servicio) y la secundaria (bajar al formulario con el servicio ya elegido).
  */
@@ -16,8 +17,9 @@ interface Props {
   number: string;
   title: string;
   tagline: string;
-  image: ImageMetadata;
-  imageAlt: string;
+  /** Foto del servicio. Se omite si la página pasa su propio medio en el slot "media". */
+  image?: ImageMetadata;
+  imageAlt?: string;
   /** Texto del botón principal, p. ej. "Agenda tu mantenimiento" */
   ctaLabel: string;
   /** Mensaje prellenado de WhatsApp para ese botón */
@@ -31,14 +33,24 @@ const { id, number, title, tagline, image, imageAlt, ctaLabel, ctaMessage, rever
 
 <section id={id} class="py-12 sm:py-16">
   <Container class="grid items-center gap-10 lg:grid-cols-2">
-    <Image
-      src={image}
-      alt={imageAlt}
-      widths={[480, 640, 960]}
-      sizes="(min-width: 1024px) 45vw, 100vw"
-      class:list={['aspect-[4/3] w-full rounded-md object-cover', reverse && 'lg:order-last']}
-      data-animate="fade-up"
-    />
+    {
+      Astro.slots.has('media') ? (
+        <div class:list={[reverse && 'lg:order-last']} data-animate="fade-up">
+          <slot name="media" />
+        </div>
+      ) : (
+        image && (
+          <Image
+            src={image}
+            alt={imageAlt ?? ''}
+            widths={[480, 640, 960]}
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            class:list={['aspect-[4/3] w-full rounded-md object-cover', reverse && 'lg:order-last']}
+            data-animate="fade-up"
+          />
+        )
+      )
+    }
     <div data-animate="fade-up">
       <span
         class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-sky-soft text-xs font-semibold text-brand-dark"

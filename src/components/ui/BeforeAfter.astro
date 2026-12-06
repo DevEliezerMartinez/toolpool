@@ -1,0 +1,79 @@
+---
+/**
+ * Comparador antes/después: la foto "antes" se superpone a la "después" y una barra la recorta.
+ * - Se controla con un <input type="range"> invisible que cubre la foto: así funciona con ratón,
+ *   dedo y teclado (flechas, Inicio/Fin) sin librerías. touch-action: pan-y deja hacer scroll vertical.
+ * - Las dos fotos se encuadran por separado (beforeStyle / afterStyle) para que la alberca coincida
+ *   aunque no se hayan tomado exactamente desde el mismo punto.
+ * - Sin JS el comparador queda a la mitad, con las dos fotos visibles.
+ */
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  before: ImageMetadata;
+  after: ImageMetadata;
+  beforeAlt: string;
+  afterAlt: string;
+  /** Estilos de encuadre de cada foto, p. ej. "object-position: 50% 48%" */
+  beforeStyle?: string;
+  afterStyle?: string;
+  sizes: string;
+  class?: string;
+}
+
+const { before, after, beforeAlt, afterAlt, beforeStyle, afterStyle, sizes, class: className } = Astro.props;
+
+const imageClass = 'absolute inset-0 h-full w-full object-cover';
+const labelClass =
+  'pointer-events-none absolute top-3 rounded-sm bg-navy/80 px-2 py-1 font-display text-xs tracking-wide text-white uppercase italic';
+---
+
+<div
+  class:list={[
+    'relative isolate overflow-hidden rounded-md bg-navy select-none has-[input:focus-visible]:ring-4 has-[input:focus-visible]:ring-amber',
+    className,
+  ]}
+  style="--pos: 50%"
+  data-before-after
+>
+  <Image src={after} alt={afterAlt} widths={[480, 640, 960]} sizes={sizes} class={imageClass} style={afterStyle} />
+
+  {/* "Antes" encima, recortado desde la derecha hasta la posición de la barra */}
+  <div class="absolute inset-0" style="clip-path: inset(0 calc(100% - var(--pos)) 0 0)">
+    <Image src={before} alt={beforeAlt} widths={[480, 640, 960]} sizes={sizes} class={imageClass} style={beforeStyle} />
+  </div>
+
+  <span class:list={[labelClass, 'left-3']} aria-hidden="true">Antes</span>
+  <span class:list={[labelClass, 'right-3']} aria-hidden="true">Después</span>
+
+  {/* Barra y tirador */}
+  <div class="pointer-events-none absolute inset-y-0 left-(--pos) w-0.5 -translate-x-1/2 bg-white shadow" aria-hidden="true">
+    <span
+      class="absolute top-1/2 left-1/2 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-navy shadow-lg"
+    >
+      <Icon name="lucide:chevrons-left-right" class="size-5" />
+    </span>
+  </div>
+
+  <input
+    type="range"
+    min="0"
+    max="100"
+    value="50"
+    aria-label="Comparar antes y después: desliza para ver más del antes o del después"
+    aria-valuetext="50% antes, 50% después"
+    class="absolute inset-0 z-10 h-full w-full cursor-ew-resize touch-pan-y opacity-0"
+  />
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-before-after]')) {
+    const input = root.querySelector('input')!;
+    input.addEventListener('input', () => {
+      const value = Number(input.value);
+      root.style.setProperty('--pos', `${value}%`);
+      input.setAttribute('aria-valuetext', `${value}% antes, ${100 - value}% después`);
+    });
+  }
+</script>

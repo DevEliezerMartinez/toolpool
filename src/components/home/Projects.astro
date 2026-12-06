@@ -2,14 +2,23 @@
 /**
  * Proyectos, como en el diseño: arriba el título con los tabs y un collage de 4 fotos inclinadas
  * sobre un texto que se desplaza; abajo la galería bento del tab elegido.
- * Se usa igual en la home y en /servicios.
+ * Se usa en la home y en /servicios. Con beforeAfter (solo en la home) agrega el comparador
+ * antes/después de un mantenimiento debajo de la galería; en /servicios ya está en el bloque Mantenimiento.
  */
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import ProjectGallery from './ProjectGallery.astro';
 import ZoomablePhoto from './ZoomablePhoto.astro';
-import { photo } from '../../lib/gallery';
+import BeforeAfter from '../ui/BeforeAfter.astro';
+import { photo, mantenimientoAntesDespues } from '../../lib/gallery';
 import { whatsappUrl } from '../../lib/whatsapp';
+
+interface Props {
+  /** true: muestra el comparador antes/después (portada) */
+  beforeAfter?: boolean;
+}
+
+const { beforeAfter = false } = Astro.props;
 
 // Foto destacada: es vertical y queda fija a la izquierda de la galería, sin importar el tab
 const featured = {
@@ -68,9 +77,9 @@ const tabClass =
         <p class="font-display text-sm tracking-wide uppercase italic" data-animate="fade-up">Proyectos</p>
         <h2 class="mt-3 text-2xl font-semibold text-brand sm:text-3xl" data-animate="fade-up">El cuidado se nota</h2>
         {/*
-          TODO slider antes/después: el copy pide además "Algunas albercas que hemos construido, renovado
-          y mantenido. Desliza para ver el antes y el después." El diseño no lleva ese texto, así que
-          se agrega cuando exista el slider.
+          TODO slider antes/después: con más pares (construcción, rehabilitación) convertir el comparador
+          en un carrusel y usar el copy "Algunas albercas que hemos construido, renovado y mantenido.
+          Desliza para ver el antes y el después."
         */}
 
         <div class="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-navy/70" role="tablist" aria-label="Tipo de proyecto">
@@ -142,6 +151,29 @@ const tabClass =
       <span class="pointer-coarse:hidden">Haz clic en una foto para verla en grande</span>
       <span class="hidden pointer-coarse:inline">Toca una foto para verla en grande</span>
     </p>
+
+    {
+      beforeAfter && (
+        <div class="mt-14 grid items-center gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
+          <div data-animate="fade-up">
+            <BeforeAfter {...mantenimientoAntesDespues} sizes="(min-width: 1024px) 55vw, 100vw" class="aspect-[4/3] w-full" />
+          </div>
+          <div data-animate="fade-up">
+            <p class="font-display text-sm tracking-wide uppercase italic">Antes y después</p>
+            <h3 class="mt-3 text-2xl font-semibold text-brand">Así cambia una alberca con mantenimiento</h3>
+            <p class="mt-4 text-navy/80">
+              Una alberca residencial antes y después de nuestro servicio. Desliza la barra para comparar.
+            </p>
+            <a
+              href="/servicios#mantenimiento"
+              class="mt-5 inline-block text-sm font-semibold text-brand-dark hover:underline"
+            >
+              Conoce el servicio de mantenimiento <Icon aria-hidden="true" name="lucide:arrow-right" class="inline-block size-[1em] align-[-0.125em]" />
+            </a>
+          </div>
+        </div>
+      )
+    }
 
     <p class="mt-8 text-center text-lg" data-animate="fade-up">
       ¿Quieres un resultado así?{' '}

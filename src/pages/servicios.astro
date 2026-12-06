@@ -8,7 +8,8 @@ import Projects from '../components/home/Projects.astro';
 import Faq from '../components/home/Faq.astro';
 import ContactSection from '../components/home/ContactSection.astro';
 import CtaBanner from '../components/home/CtaBanner.astro';
-import { photo } from '../lib/gallery';
+import BeforeAfter from '../components/ui/BeforeAfter.astro';
+import { photo, mantenimientoAntesDespues } from '../lib/gallery';
 ---
 
 <PageLayout
@@ -33,11 +34,14 @@ import { photo } from '../lib/gallery';
     number="01"
     title="Mantenimiento"
     tagline="Agua cristalina, sin que tengas que pensar en ella."
-    image={photo('limpieza_03')}
-    imageAlt="Limpieza de una alberca techada"
     ctaLabel="Agenda tu mantenimiento"
     ctaMessage="Hola, me interesa el mantenimiento de mi alberca."
   >
+    {/* Antes y después real de un mantenimiento, en lugar de una foto suelta */}
+    <div slot="media">
+      <BeforeAfter {...mantenimientoAntesDespues} sizes="(min-width: 1024px) 45vw, 100vw" class="aspect-[4/3] w-full" />
+      <p class="mt-2 font-display text-sm text-navy/70 italic">Desliza para comparar el antes y el después.</p>
+    </div>
     <p>
       Limpieza, balance químico y revisión periódica de equipos. Detectamos a tiempo lo que podría convertirse en
       una reparación costosa.
