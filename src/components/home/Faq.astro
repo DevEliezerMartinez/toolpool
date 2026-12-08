@@ -8,8 +8,8 @@ import { Icon } from 'astro-icon/components';
  * - groups: limita a algunos grupos, p. ej. <Faq groups={['cotizacion']} />
  * - hideHeading: oculta eyebrow y título cuando la página ya los pone.
  *
- * Hay 3 preguntas comentadas y 3 datos marcados con TODO: dependen de información
- * que falta pedir a la clienta (frecuencias, tiempos de obra, costo de visita, factura, garantía).
+ * Hay 2 preguntas comentadas y 3 datos marcados con TODO: dependen de información
+ * que falta pedir a la clienta (frecuencias, tiempos de obra, costo de visita, garantía).
  */
 import Container from '../ui/Container.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
@@ -36,7 +36,7 @@ const FEATURED: Record<Page, string[]> = {
 const IDS: Record<Group, string[]> = {
   servicio: ['zonas', 'negocios', 'jacuzzis', 'senales', 'frecuencia', 'renovar', 'ahorro'],
   construccion: ['proceso', 'tiempo'],
-  cotizacion: ['costo'],
+  cotizacion: ['costo', 'factura'],
   productos: ['comprar', 'elegir'],
 };
 
@@ -164,14 +164,16 @@ const listClass = featured ? '' : 'mt-3 border-t border-slate-200';
                   </p>
                 </FaqItem>
               )}
+              {item('factura') && (
+                <FaqItem name="faq-cotizacion" question="¿Emiten factura?">
+                  <p>Sí, facturamos nuestros servicios. Pídela al solicitar tu cotización.</p>
+                </FaqItem>
+              )}
               {/*
-                TODO: activar estas 3 preguntas cuando la clienta confirme la respuesta
+                TODO: activar estas 2 preguntas cuando la clienta confirme la respuesta
                 (y agregar su id a IDS.cotizacion). Son las que más frenan una compra.
 
                 <FaqItem name="faq-cotizacion" question="¿La visita o la cotización tienen costo?">
-                  <p>[confirmar]</p>
-                </FaqItem>
-                <FaqItem name="faq-cotizacion" question="¿Emiten factura?">
                   <p>[confirmar]</p>
                 </FaqItem>
                 <FaqItem name="faq-cotizacion" question="¿Ofrecen garantía?">

@@ -79,7 +79,7 @@ export function photo(id: string): ImageMetadata {
  * Las dos fotos no se tomaron desde el mismo punto: cada una lleva su encuadre para que la
  * alberca coincida al deslizar. Si se cambian las fotos, reajustar beforeStyle y afterStyle.
  */
-import antes from '../assets/img/antes-despues/antes.jpg';
+import antes from '../assets/img/antes-despues/antes.jpeg';
 import despues from '../assets/img/antes-despues/despues.jpeg';
 
 export const mantenimientoAntesDespues = {

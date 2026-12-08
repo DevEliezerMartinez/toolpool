@@ -1,7 +1,7 @@
 /** Número de WhatsApp de ToolPool: 52 (México) + 10 dígitos. */
-export const WHATSAPP_NUMBER = '525574978784';
+export const WHATSAPP_NUMBER = '+525539816599';
 
-export const PHONE_DISPLAY = '55 7497 8784';
+export const PHONE_DISPLAY = '55 3981 6599';
 
 /** Enlace para llamar (mismo número que WhatsApp). */
 export const PHONE_TEL = `tel:+${WHATSAPP_NUMBER}`;

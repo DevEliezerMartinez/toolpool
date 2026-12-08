@@ -72,8 +72,13 @@ const tabClass =
 
 <section id="proyectos" class="bg-white py-14 sm:py-20">
   <div class="mx-auto w-full max-w-7xl px-5 sm:px-8">
-    <div class="grid items-end gap-8 lg:grid-cols-2">
-      <div>
+    {/*
+      Un solo contenedor para título, collage, pestañas y galería: es el límite del sticky de las
+      pestañas en móvil. En escritorio la cuadrícula reproduce el diseño (título y pestañas a la
+      izquierda, collage a la derecha alineado abajo, galería debajo a todo lo ancho).
+    */}
+    <div class="lg:grid lg:grid-cols-2 lg:grid-rows-[1fr_auto] lg:gap-x-8">
+      <div class="lg:col-start-1 lg:row-start-1 lg:self-end">
         <p class="font-display text-sm tracking-wide uppercase italic" data-animate="fade-up">Proyectos</p>
         <h2 class="mt-3 text-2xl font-semibold text-brand sm:text-3xl" data-animate="fade-up">El cuidado se nota</h2>
         {/*
@@ -81,22 +86,10 @@ const tabClass =
           en un carrusel y usar el copy "Algunas albercas que hemos construido, renovado y mantenido.
           Desliza para ver el antes y el después."
         */}
-
-        <div class="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-navy/70" role="tablist" aria-label="Tipo de proyecto">
-          <button type="button" role="tab" id="tab-mantenimiento" aria-controls="panel-mantenimiento" aria-selected="true" class={tabClass}>
-            Mantenimiento
-          </button>
-          <button type="button" role="tab" id="tab-construccion" aria-controls="panel-construccion" aria-selected="false" tabindex="-1" class={tabClass}>
-            Construcción
-          </button>
-          <button type="button" role="tab" id="tab-rehabilitacion" aria-controls="panel-rehabilitacion" aria-selected="false" tabindex="-1" class={tabClass}>
-            Rehabilitación
-          </button>
-        </div>
       </div>
 
       {/* Collage decorativo: 4 fotos en posiciones e inclinaciones distintas sobre un texto en movimiento */}
-      <div class="relative hidden aspect-[2/1] md:block" aria-hidden="true">
+      <div class="relative mt-8 hidden aspect-[2/1] md:block lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-end" aria-hidden="true">
         <div class="absolute inset-x-0 bottom-0 overflow-hidden">
           <p class="marquee font-display text-4xl whitespace-nowrap text-navy/15 italic">
             <span class="pr-12">Tu proyecto, nuestro compromiso. Construimos · Cuidamos · Renovamos.</span>
@@ -117,30 +110,55 @@ const tabClass =
           }
         </div>
       </div>
-    </div>
 
-    {/* Destacada (1/4, vertical, toma la altura de la galería) + galería del tab (3/4). En móvil, una arriba de otra */}
-    <div class="mt-10 grid gap-2 lg:grid-cols-4" data-animate="fade-up">
-      <ZoomablePhoto
-        src={featured.src}
-        alt={featured.alt}
-        sizes="(min-width: 1024px) 25vw, 100vw"
-        class="aspect-[4/5] lg:aspect-auto"
+      {/* Centinela: cuando sale por debajo del header, las pestañas están fijas (data-stuck) */}
+      <div class="mt-8 h-px lg:hidden" aria-hidden="true" data-tabs-sentinel></div>
+      {/*
+        Pestañas: en móvil y tablet se quedan fijas bajo el header (top-15 = header compactado) mientras se
+        recorre la galería; se sueltan solas al terminar este contenedor. En móvil van en una sola línea
+        (con scroll horizontal si no cupieran) para que la barra fija sea baja. Sin data-animate: un
+        transform aquí rompería el sticky.
+      */}
+      <div
+        class="flex flex-wrap gap-x-8 gap-y-3 bg-white text-navy/70 max-lg:flex-nowrap max-lg:gap-x-6 max-lg:overflow-x-auto max-lg:whitespace-nowrap max-lg:sticky max-lg:top-15 max-lg:z-20 max-lg:-mx-5 max-lg:border-b max-lg:border-transparent max-lg:px-5 max-lg:py-3 max-lg:transition-colors max-lg:data-stuck:border-slate-200 sm:max-lg:-mx-8 sm:max-lg:px-8 lg:col-start-1 lg:row-start-2 lg:mt-8"
+        role="tablist"
+        aria-label="Tipo de proyecto"
+        data-project-tabs
       >
-        <span class="absolute top-2 left-2 rounded-sm bg-white px-2 py-1 font-display text-xs tracking-wide text-navy uppercase italic">
-          Destacado
-        </span>
-      </ZoomablePhoto>
+        <button type="button" role="tab" id="tab-mantenimiento" aria-controls="panel-mantenimiento" aria-selected="true" class={tabClass}>
+          Mantenimiento
+        </button>
+        <button type="button" role="tab" id="tab-construccion" aria-controls="panel-construccion" aria-selected="false" tabindex="-1" class={tabClass}>
+          Construcción
+        </button>
+        <button type="button" role="tab" id="tab-rehabilitacion" aria-controls="panel-rehabilitacion" aria-selected="false" tabindex="-1" class={tabClass}>
+          Rehabilitación
+        </button>
+      </div>
 
-      <div class="lg:col-span-3">
-        <div role="tabpanel" id="panel-mantenimiento" aria-labelledby="tab-mantenimiento" tabindex="0">
-          <ProjectGallery category="Mantenimiento" images={mantenimiento} />
-        </div>
-        <div role="tabpanel" id="panel-construccion" aria-labelledby="tab-construccion" tabindex="0" hidden>
-          <ProjectGallery category="Construcción" images={construccion} />
-        </div>
-        <div role="tabpanel" id="panel-rehabilitacion" aria-labelledby="tab-rehabilitacion" tabindex="0" hidden>
-          <ProjectGallery category="Rehabilitación" images={rehabilitacion} />
+      {/* Destacada (1/4, vertical, toma la altura de la galería) + galería del tab (3/4). En móvil, una arriba de otra */}
+      <div class="mt-10 grid gap-2 lg:col-span-2 lg:row-start-3 lg:grid-cols-4" data-animate="fade-up" data-project-gallery>
+        <ZoomablePhoto
+          src={featured.src}
+          alt={featured.alt}
+          sizes="(min-width: 1024px) 25vw, 100vw"
+          class="aspect-[4/5] lg:aspect-auto"
+        >
+          <span class="absolute top-2 left-2 rounded-sm bg-white px-2 py-1 font-display text-xs tracking-wide text-navy uppercase italic">
+            Destacado
+          </span>
+        </ZoomablePhoto>
+
+        <div class="lg:col-span-3">
+          <div role="tabpanel" id="panel-mantenimiento" aria-labelledby="tab-mantenimiento" tabindex="0">
+            <ProjectGallery category="Mantenimiento" images={mantenimiento} />
+          </div>
+          <div role="tabpanel" id="panel-construccion" aria-labelledby="tab-construccion" tabindex="0" hidden>
+            <ProjectGallery category="Construcción" images={construccion} />
+          </div>
+          <div role="tabpanel" id="panel-rehabilitacion" aria-labelledby="tab-rehabilitacion" tabindex="0" hidden>
+            <ProjectGallery category="Rehabilitación" images={rehabilitacion} />
+          </div>
         </div>
       </div>
     </div>
@@ -242,6 +260,37 @@ const tabClass =
       t.tabIndex = active ? 0 : -1;
       document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !active;
     }
+    alignGallery();
+  }
+
+  // Pestañas fijas en móvil: el centinela marca cuándo ya se quedaron pegadas bajo el header
+  const HEADER_HEIGHT = 60; // header compactado al hacer scroll (top-15)
+  const tablist = document.querySelector<HTMLElement>('#proyectos [data-project-tabs]')!;
+  const gallery = document.querySelector<HTMLElement>('#proyectos [data-project-gallery]')!;
+  const sentinel = document.querySelector('#proyectos [data-tabs-sentinel]');
+
+  if (sentinel) {
+    new IntersectionObserver(
+      ([entry]) => {
+        // Fijas = el centinela ya pasó por arriba del borde inferior del header.
+        // En escritorio el centinela está oculto (alto 0) y las pestañas nunca se fijan.
+        const rect = entry.boundingClientRect;
+        tablist.toggleAttribute('data-stuck', rect.height > 0 && !entry.isIntersecting && rect.top < HEADER_HEIGHT);
+      },
+      { rootMargin: `-${HEADER_HEIGHT}px 0px 0px 0px` },
+    ).observe(sentinel);
+  }
+
+  // Si se cambia de pestaña con las pestañas fijas, la página sube al inicio de la galería nueva
+  // para no quedarse a media galería anterior.
+  function alignGallery() {
+    // Se mide al momento: un salto brusco de scroll puede no avisar al IntersectionObserver
+    const pinned =
+      matchMedia('(max-width: 1023.98px)').matches && tablist.getBoundingClientRect().top <= HEADER_HEIGHT + 1 && gallery.getBoundingClientRect().top < HEADER_HEIGHT + tablist.offsetHeight;
+    if (!pinned) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const top = gallery.getBoundingClientRect().top + scrollY - (HEADER_HEIGHT + tablist.offsetHeight);
+    scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
   }
 
   tabs.forEach((tab, i) => {

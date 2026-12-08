@@ -2,10 +2,10 @@
  * Productos que se muestran en la portada (featured) y en /productos (todos).
  * Imágenes en src/assets/img/productos.
  * url: enlace a la publicación en Mercado Libre, sin parámetros (hasta el MLMU…, sin "?" ni "#").
- * Si url está vacío, el producto lleva a la tienda completa (MERCADO_LIBRE_URL).
+ * Si url está vacío, el producto lleva a WhatsApp con un mensaje que nombra el producto.
  * Descripciones: una línea de para qué sirve, sin precios ni existencias (cambian en Mercado Libre).
  */
-import { MERCADO_LIBRE_URL } from './whatsapp';
+import { whatsappUrl } from './whatsapp';
 import motobomba from '../assets/img/productos/motobomba.webp';
 import clorador90 from '../assets/img/productos/clorador-90.webp';
 import filtroCarvin from '../assets/img/productos/filtro_carvin.webp';
@@ -25,7 +25,7 @@ export interface Product {
   image: ImageMetadata;
   alt: string;
   description: string;
-  /** Publicación en Mercado Libre, sin parámetros. Vacío → lleva a la tienda. */
+  /** Publicación en Mercado Libre, sin parámetros. Vacío → lleva a WhatsApp. */
   url?: string;
   /** true: también se muestra en la portada */
   featured?: boolean;
@@ -129,6 +129,7 @@ export const products: Product[] = [
   },
 ];
 
+/** Sin publicación en Mercado Libre: el producto se pide por WhatsApp con su nombre en el mensaje. */
 export function productUrl(product: Product): string {
-  return product.url || MERCADO_LIBRE_URL;
+  return product.url || whatsappUrl(`Hola, visité la página y me interesa el producto ${product.name}.`);
 }

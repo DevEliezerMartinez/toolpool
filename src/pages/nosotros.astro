@@ -4,7 +4,7 @@ import PageLayout from '../layouts/PageLayout.astro';
 import PageHero from '../components/ui/PageHero.astro';
 import Container from '../components/ui/Container.astro';
 import { Image } from 'astro:assets';
-import { photo } from '../lib/gallery';
+import logo from '../assets/img/logo.png';
 import Values from '../components/home/Values.astro';
 import CtaBanner from '../components/home/CtaBanner.astro';
 ---
@@ -13,7 +13,7 @@ import CtaBanner from '../components/home/CtaBanner.astro';
   title="Nosotros: empresa de albercas en CDMX | ToolPool"
   description="ToolPool reúne construcción, mantenimiento, equipamiento, tratamiento del agua y asesoría para albercas en CDMX, en un solo equipo."
 >
-  <PageHero eyebrow="Nosotros" title="Somos ToolPool">
+  <PageHero eyebrow="Nosotros" title="SOMOS TOOLPOOL" size="lg">
     <p>Tu proyecto, nuestro compromiso.</p>
   </PageHero>
 
@@ -24,17 +24,18 @@ import CtaBanner from '../components/home/CtaBanner.astro';
   */}
   <section class="bg-white py-14 sm:py-20">
     <Container class="grid items-center gap-10 lg:grid-cols-2">
-      {/* TODO imagen: foto provisional de la galería; aquí va el equipo real de ToolPool */}
-      <Image
-        src={photo('limpieza_02')}
-        alt="Limpieza de una alberca techada"
-        widths={[480, 640, 960]}
-        sizes="(min-width: 1024px) 45vw, 100vw"
-        class="aspect-[4/3] w-full rounded-md object-cover"
-        data-animate="fade-up"
-      />
+      {/* Logo de ToolPool en lugar de una foto (el archivo original es enorme: se sirve redimensionado) */}
+      <div class="flex aspect-[4/3] w-full items-center justify-center rounded-md  p-10" data-animate="fade-up">
+        <Image
+          src={logo}
+          alt="ToolPool"
+          widths={[500, 740, 1260]}
+          sizes="(min-width: 1024px) 35vw, 120vw"
+          class="h-auto w-5/5"
+        />
+      </div>
       <div data-animate="fade-up">
-        <h2 class="text-2xl font-semibold text-brand sm:text-3xl">Historia</h2>
+        <h2 class="text-5xl font-bold text-brand sm:text-3xl">Historia</h2>
         <div class="mt-4 space-y-4 text-navy/80">
           <p>
             ToolPool nació con una idea sencilla: que cada alberca funcione de forma óptima, segura y eficiente, y
@@ -79,9 +80,20 @@ import CtaBanner from '../components/home/CtaBanner.astro';
     <Container class="max-w-5xl" data-animate="fade-up">
       <h2 class="text-2xl font-bold">Nuestros compromisos</h2>
       <ul class="mt-6 grid gap-4 sm:grid-cols-3">
-        <li class="rounded-md bg-sky-soft p-6 font-semibold">Presupuestos claros</li>
-        <li class="rounded-md bg-sky-soft p-6 font-semibold">Seguimiento después de la entrega</li>
-        <li class="rounded-md bg-sky-soft p-6 font-semibold">Uso responsable del agua</li>
+        {
+          [
+            { icon: 'lucide:receipt-text', text: 'Presupuestos claros' },
+            { icon: 'lucide:calendar-check', text: 'Seguimiento después de la entrega' },
+            { icon: 'lucide:droplets', text: 'Uso responsable del agua' },
+          ].map(({ icon, text }) => (
+            <li class="flex items-center gap-4 rounded-md bg-sky-soft p-6 font-semibold">
+              <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-white text-brand-dark">
+                <Icon aria-hidden="true" name={icon} class="size-5" />
+              </span>
+              {text}
+            </li>
+          ))
+        }
       </ul>
       <a href="/servicios" class="mt-8 inline-block text-sm font-semibold text-brand-dark hover:underline"
         >Conoce nuestros servicios <Icon aria-hidden="true" name="lucide:arrow-right" class="inline-block size-[1em] align-[-0.125em]" /></a

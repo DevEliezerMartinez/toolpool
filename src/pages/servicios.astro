@@ -10,6 +10,10 @@ import ContactSection from '../components/home/ContactSection.astro';
 import CtaBanner from '../components/home/CtaBanner.astro';
 import BeforeAfter from '../components/ui/BeforeAfter.astro';
 import { photo, mantenimientoAntesDespues } from '../lib/gallery';
+import { Image } from 'astro:assets';
+import construccionAntes from '../assets/img/construccion_antes.jpeg';
+import construccionDespues from '../assets/img/construccion_despues.jpeg';
+import fuente03 from '../assets/img/galeria/fuente_03.jpg';
 ---
 
 <PageLayout
@@ -57,12 +61,32 @@ import { photo, mantenimientoAntesDespues } from '../lib/gallery';
     number="02"
     title="Construcción"
     tagline="La alberca que imaginas, construida a detalle."
-    image={photo('alberca_37')}
-    imageAlt="Alberca residencial junto a un jardín"
     reverse
     ctaLabel="Cotiza tu proyecto"
     ctaMessage="Hola, quiero cotizar la construcción de una alberca."
   >
+    {/* Antes y después de una construcción, una foto junto a la otra en el mismo espacio */}
+    <div slot="media" class="grid aspect-[4/3] w-full grid-cols-2 gap-2">
+      {
+        [
+          { src: construccionAntes, alt: 'Antes: la alberca en obra', label: 'Antes' },
+          { src: construccionDespues, alt: 'Después: la alberca terminada', label: 'Después' },
+        ].map(({ src, alt, label }) => (
+          <figure class="relative h-full overflow-hidden rounded-md">
+            <Image
+              src={src}
+              alt={alt}
+              widths={[320, 480, 640]}
+              sizes="(min-width: 1024px) 23vw, 50vw"
+              class="h-full w-full object-cover"
+            />
+            <figcaption class="absolute top-2 left-2 rounded-md bg-navy/75 px-2 py-0.5 text-xs font-semibold text-white">
+              {label}
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
     <p>
       Escuchamos tu idea, diseñamos la propuesta y la construimos con materiales de calidad, en casa o en
       proyectos de mayor escala.
@@ -102,11 +126,18 @@ import { photo, mantenimientoAntesDespues } from '../lib/gallery';
     number="05"
     title="Tratamiento del agua"
     tagline="Agua limpia, segura y en equilibrio."
-    image={photo('alberca_07')}
-    imageAlt="Alberca techada de agua cristalina"
     ctaLabel="Pregunta por tu caso"
     ctaMessage="Hola, tengo una duda sobre el agua de mi alberca."
   >
+    {/* La foto es vertical (9:16): se recorta a 4:5 y en desktop se pega al lado del texto */}
+    <Image
+      slot="media"
+      src={photo('alberca_07')}
+      alt="Alberca techada de agua cristalina"
+      widths={[320, 480, 720]}
+      sizes="(min-width: 640px) 448px, 100vw"
+      class="mx-auto aspect-[4/5] w-full max-w-md rounded-md object-cover lg:mr-0"
+    />
     <p>
       Analizamos y equilibramos el agua para tu familia o tus huéspedes, con un uso responsable de químicos y
       recursos.
@@ -125,6 +156,22 @@ import { photo, mantenimientoAntesDespues } from '../lib/gallery';
     ctaMessage="Hola, me gustaría recibir asesoría para mi alberca."
   >
     <p>Antes de invertir, te explicamos opciones y costos con claridad para que decidas con información.</p>
+  </ServiceBlock>
+
+  <ServiceBlock
+    id="fuentes"
+    number="07"
+    title="Fuentes"
+    tagline="También le damos vida a tus fuentes."
+    image={fuente03}
+    imageAlt="Fuente de piedra negra con chorros y cascada en la entrada de un edificio"
+    ctaLabel="Cotiza tu fuente"
+    ctaMessage="Hola, me interesa un servicio para una fuente."
+  >
+    <p>
+      Además de albercas y jacuzzis, nos encargamos de fuentes de principio a fin: las diseñamos y construimos,
+      instalamos sus equipos y les damos mantenimiento para que el agua siempre luzca limpia y en movimiento.
+    </p>
   </ServiceBlock>
 
   <Process />

@@ -34,7 +34,7 @@ const list = page ? products : products.filter((p) => p.featured);
 
     {/*
       La lista, las descripciones y los enlaces viven en src/lib/products.ts.
-      Un producto sin url lleva a la tienda completa de Mercado Libre.
+      Un producto sin url lleva a WhatsApp con un mensaje que nombra el producto.
       Sin precios ni existencias (cambian allá y aquí quedarían desactualizados).
       TODO: confirmar con qué equipos es compatible el kit de empaques GO-KIT32-9.
     */}
@@ -48,7 +48,7 @@ const list = page ? products : products.filter((p) => p.featured);
                 <h3 class="text-xl font-medium">
                   <a href={productUrl(p)} target="_blank" rel="noopener" class="hover:text-accent-dark hover:underline">{p.name}</a>
                 </h3>
-                <a href={productUrl(p)} target="_blank" rel="noopener" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm bg-accent-dark text-white transition hover:brightness-110" aria-label={p.url ? `Ver ${p.name} en Mercado Libre` : 'Ver tienda en Mercado Libre'}><Icon aria-hidden="true" name="lucide:arrow-up-right" class="size-5" /></a>
+                <a href={productUrl(p)} target="_blank" rel="noopener" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm bg-accent-dark text-white transition hover:brightness-110" aria-label={p.url ? `Ver ${p.name} en Mercado Libre` : `Pedir ${p.name} por WhatsApp`}><Icon aria-hidden="true" name="lucide:arrow-up-right" class="size-5" /></a>
               </div>
               <p class="mt-3 max-w-xs text-sm text-navy/80">{p.description}</p>
             </div>
