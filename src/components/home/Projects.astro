@@ -120,7 +120,7 @@ const tabClass =
         transform aquí rompería el sticky.
       */}
       <div
-        class="flex flex-wrap gap-x-8 gap-y-3 bg-white text-navy/70 max-lg:flex-nowrap max-lg:gap-x-6 max-lg:overflow-x-auto max-lg:whitespace-nowrap max-lg:sticky max-lg:top-15 max-lg:z-20 max-lg:-mx-5 max-lg:border-b max-lg:border-transparent max-lg:px-5 max-lg:py-3 max-lg:transition-colors max-lg:data-stuck:border-slate-200 sm:max-lg:-mx-8 sm:max-lg:px-8 lg:col-start-1 lg:row-start-2 lg:mt-8"
+        class="flex flex-wrap gap-x-8 gap-y-3 bg-white text-navy/70 max-lg:flex-nowrap max-lg:gap-x-6 max-sm:gap-x-4 max-sm:text-sm max-lg:overflow-x-auto max-lg:whitespace-nowrap max-lg:sticky max-lg:top-15 max-lg:z-20 max-lg:-mx-5 max-lg:border-b max-lg:border-transparent max-lg:px-5 max-lg:py-3 max-lg:transition-colors max-lg:data-stuck:border-slate-200 sm:max-lg:-mx-8 sm:max-lg:px-8 lg:col-start-1 lg:row-start-2 lg:mt-8"
         role="tablist"
         aria-label="Tipo de proyecto"
         data-project-tabs
@@ -289,7 +289,10 @@ const tabClass =
       matchMedia('(max-width: 1023.98px)').matches && tablist.getBoundingClientRect().top <= HEADER_HEIGHT + 1 && gallery.getBoundingClientRect().top < HEADER_HEIGHT + tablist.offsetHeight;
     if (!pinned) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const top = gallery.getBoundingClientRect().top + scrollY - (HEADER_HEIGHT + tablist.offsetHeight);
+    // Posición en el documento con offsetTop: ignora el desplazamiento de la animación de entrada
+    let galleryTop = 0;
+    for (let el: HTMLElement | null = gallery; el; el = el.offsetParent as HTMLElement | null) galleryTop += el.offsetTop;
+    const top = galleryTop - (HEADER_HEIGHT + tablist.offsetHeight);
     scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
   }
 

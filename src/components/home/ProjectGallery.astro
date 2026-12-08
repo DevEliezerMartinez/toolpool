@@ -1,8 +1,14 @@
 ---
 /**
  * Galería bento de un tab de proyectos: 1 imagen grande + 5 medianas.
- * Recibe 6 fotos en ese orden; si no llegan, muestra cajas provisionales.
+ * Recibe 6 fotos; si no llegan, muestra cajas provisionales.
  * En escritorio ocupa 3/4 del ancho: a su izquierda va la foto destacada (Projects.astro).
+ *
+ * Las fotos nunca se deforman (object-cover recorta), pero una foto vertical en una celda muy ancha
+ * se ve como una franja ampliada. Por eso en móvil solo la última celda es ancha:
+ *   móvil (2 columnas):   [ 0 grande 2×2 ] [1][2] [3][4] [ 5 ancha ]
+ *   escritorio (6 col.):  [ 0 grande 2×2 ][1][2] [ 3 ancha ][ 4 ancha ][ 5 ancha ]
+ * El componente acomoda solo las fotos más horizontales en las celdas anchas (ver `placed`).
  */
 import ZoomablePhoto from './ZoomablePhoto.astro';
 import ImagePlaceholder from '../ui/ImagePlaceholder.astro';
@@ -14,22 +20,34 @@ interface Props {
 
 const { category, images = [] } = Astro.props;
 
-// Posición de cada foto en la cuadrícula
-const cells = ['col-span-2 row-span-2', '', '', 'col-span-2', 'col-span-2', 'col-span-2'];
+// Posición de cada foto en la cuadrícula y el ancho que ocupa en pantalla (sizes), para que el
+// navegador descargue una versión con la resolución suficiente y no la estire.
+const cells = [
+  { class: 'col-span-2 row-span-2', sizes: '(min-width: 1280px) 320px, (min-width: 1024px) 25vw, 100vw' },
+  { class: '', sizes: '(min-width: 1280px) 160px, (min-width: 1024px) 13vw, 50vw' },
+  { class: '', sizes: '(min-width: 1280px) 160px, (min-width: 1024px) 13vw, 50vw' },
+  { class: 'lg:col-span-2', sizes: '(min-width: 1280px) 320px, (min-width: 1024px) 25vw, 50vw' },
+  { class: 'lg:col-span-2', sizes: '(min-width: 1280px) 320px, (min-width: 1024px) 25vw, 50vw' },
+  { class: 'col-span-2', sizes: '(min-width: 1280px) 320px, (min-width: 1024px) 25vw, 100vw' },
+];
+
+// Acomodo automático para que ninguna foto quede muy recortada, aunque cambien las fotos o su orden:
+// las 3 más horizontales van a las celdas anchas (la más horizontal a la 5, ancha también en móvil)
+// y las demás llenan 0–2 en el orden recibido.
+const ratio = (img: { src: ImageMetadata }) => img.src.width / img.src.height;
+const wide = images.length === cells.length
+  ? [...images].sort((a, b) => ratio(a) - ratio(b)).slice(-3) // de menos a más horizontal
+  : [];
+const placed = wide.length ? [...images.filter((img) => !wide.includes(img)), ...wide] : images;
 ---
 
 <div class="grid auto-rows-[11rem] grid-cols-2 gap-2 lg:auto-rows-[13rem] lg:grid-cols-6">
   {
     cells.map((cell, i) =>
-      images[i] ? (
-        <ZoomablePhoto
-          src={images[i].src}
-          alt={images[i].alt}
-          sizes={i === 0 ? '(min-width: 1024px) 25vw, 100vw' : '(min-width: 1024px) 25vw, 50vw'}
-          class={cell}
-        />
+      placed[i] ? (
+        <ZoomablePhoto src={placed[i].src} alt={placed[i].alt} sizes={cell.sizes} class={cell.class} />
       ) : (
-        <ImagePlaceholder label={`${category} ${i + 1}`} class:list={['rounded-md', cell]} />
+        <ImagePlaceholder label={`${category} ${i + 1}`} class:list={['rounded-md', cell.class]} />
       ),
     )
   }
